@@ -1,0 +1,228 @@
+Welcome to the scamp3e-flash-memory  
+                  User Manual: MFS File System for FlashForth with SCAMP3e
+
+Version: 1.0
+Platform: SCAMP3e with FlashForth 5.32 and BSP 1.91
+Date: 2025
+Author: P.Font
+
+                                         Table of Contents
+1. Introduction
+2. System Architecture
+3. Vocabularies (Directory System)
+4. File Management
+5. Operation Commands
+6. Usage Examples
+7. Technical Considerations
+
+                                               1. Introduction
+The MFS-v1.0 File System is a file management system specifically designed for FlashForth on the SCAMP3e platform. This system provides:
+- Vocabulary system as virtual directories
+- External flash memory storage
+- Text file management
+- Direct Forth code compilation from files
+
+   The system uses flash memory as persistent storage medium, organizing data into vocabularies and files with a structure optimized for the specific hardware.
+   The code need the words "compare" and "case", not in the core, you need to install them from the extensions for flashforth.
+   The code use an old version of flashforth and BSP( with an issue in the erase sector word) , for the newest version you must change the words to erase the file sectors:
+: erase-f-sector  
+  dfUnlock dfWE 16 SectorErase ; \ erase sector 1,  must be changed by
+: erase-f-sector  
+  dfUnlock dfWE 1 SectorErase ; \ erase sector 1
+and in the endfile-action and fullbuf-action words you must change:
+dfUnlock dfWE sector-base @ 16 * SectorErase \ erase sector  by
+dfUnlock dfWE sector-base @ SectorErase \ erase sector
+
+The code is not optimized, if the saved file has issues, the compilation stops. then you need to use reset word to use again the FSM, delete de file and save again without errors.
+
+                                         2. System Architecture
+2.1 Storage Structure
+Flash Memory Organization: ( 1 block is 64K, 1 sector is 4K, 1 page is 256 Bytes)
+- Block 0:
+  - Sector 0: Vocabulary table (15 entries maximum)
+  - Sector 1: File table (32 entries maximum)
+- Blocks 2-31: Data storage (128KB per vocabulary, 4KB per file)
+- Block 1 free
+-- scamp3e words for external flash--
+buffer n page @ : read page n to buffer. 256 bytes
+buffer n page ! : write to page n from buffer. 256 bytes
+page n  dfc@ read byte n from page  and put to stack
+
+
+2.2 Memory Scheme
+- v-buffer: 768 bytes - Vocabulary table buffer
+- f-buffer: 256 bytes - File operations buffer
+- f-table: 768 bytes - File entries table
+- Line-buffer: 64 bytes- words evaluate buffer
+
+2.3 Key Variables
+- current-vocab: Currently active vocabulary (99 = none)
+- write?: Write state control (99 = inactive)
+- page-count: Pages count per file
+- sector-base: Base sector in vocabulary
+
+                            3. Vocabularies (Directory System)
+3.1 Vocabulary Concept
+Vocabularies function as virtual directories containing groups of files. Each vocabulary occupies 2 consecutive blocks (128KB) in flash memory.
+
+3.2 Vocabulary Management Commands
+vocabulary <name> - Creates a new vocabulary
+Example: vocabulary tools
+
+select <name> - Selects a vocabulary as active
+Example: select tools
+
+v-list - Lists all existing vocabularies
+Example: v-list
+
+d-voc <name> - Deletes a vocabulary and its contents
+Example: d-voc tools
+
+3.3 System States
+- current-vocab: Variable storing active vocabulary
+- Value 99 indicates no vocabulary selected
+
+                                      4. File Management
+4.1 File Structure
+Each file is stored with:
+- Name (up to 16 characters)
+- Reference to parent vocabulary
+- Base storage sector
+- Number of occupied pages
+
+4.2 Main Commands
+save <name> - Prepares the system to receive a new file
+Example: save factorial.fs
+
+[[ ... ] - Delimiters for file content
+Example:
+save test.fs
+[[
+: hello ." Hello World!" cr ;
+: sum + . cr ;
+]
+
+f-list - Lists all files in active vocabulary
+Example: f-list
+
+f-see <name> - Displays file content
+Example: f-see test.fs
+
+d-file <name> - Delete a file in the select vocabulary
+Example: d-file test.fs
+
+load <name> - Loads and compiles a file line by line
+Example: load test.fs
+
+                                  5. Operation Commands
+5.1 System Initialization
+init - Initializes file system (use only first time)
+Example: init
+
+5.2 Low-level Operations
+read-v-table - Reads vocabulary table from flash
+write-v-table - Writes vocabulary table to flash
+read-f-table - Reads file table from flash
+write-f-table - Writes file table to flash
+erase-v-sector - Erases vocabulary sector
+erase-f-sector - Erases file sector
+reset- restart the manager variables if some error during compiling.
+
+                                      6. Usage Examples
+6.1 Complete Workflow
+\ Initialize system (first time only)
+init, be careful it restart all system and erase tables. the files are in the memory but you can only read manually.
+
+\ Create vocabulary for project
+vocabulary maths
+
+\ Select vocabulary
+select maths
+
+\ Save source code
+save functions.fs
+[[
+: square dup * . cr ;
+: factorial 
+   dup 0= if drop 1 else 
+   dup 1- recurse * then ;
+]
+
+\ Save another file
+save tests
+[[
+5 square
+5 factorial
+]
+
+\ List files
+f-list--->
+   functions.fs
+   tests
+
+\ Load and compile
+load functions
+load tests
+
+6.2 Multiple Projects Management
+\ Project 1
+vocabulary project1
+select project1
+save module1 [[ : func1 ." Function 1" cr ; ]]
+save module2 [[ : func2 ." Function 2" cr ; ]]
+
+\ Project 2  
+vocabulary project2
+select project2
+save utils [[ : help ." Help system" cr ; ]]
+
+\ Switch between projects
+select project1
+f-list
+select project2  
+f-list
+
+                                     7. Technical Considerations
+7.1 System Limitations
+- Maximum vocabularies: 15
+- Maximum files: 32
+- Size per vocabulary: 128KB
+- Page size: 256 bytes
+- Name length: 16 characters maximum
+- File size: 4KB maximum
+
+7.2 Memory Management
+- System uses temporary buffers for operations
+- Wait 100ms between critical operations recommended
+- Flash memory has limited write/erase cycles
+
+7.3 Common Error Handling
+Error: "select a vocabulary!"
+Solution: Use select <name> before file operations
+
+Error: "no space for more vocabularies"
+Solution: Delete unused vocabularies with d-voc
+
+Error: "no space in f-table"
+Solution: Delete unused files or create new vocabulary
+
+error: "file not found"
+Solution: select a valid name
+
+7.4 Best Practices
+1. Always select vocabulary before file operations
+2. Use descriptive but short names for vocabularies and files
+3. Check available space regularly with v-list and f-list
+4. Make backups of important code in multiple vocabularies
+5. Use load  for safe code compilation from files
+
+7.5 Performance and Optimization
+- Write operations are slower than read operations
+- Group related code in same vocabulary
+- Use load  for incremental compilation
+- Minimize flash write operations count
+
+
+Note: when we delete files or vocabularies really we don't delete de files, we only delete the names in f-table and v-table from sector 0 and sector 1.
+
+Final Note: This system is optimized for SCAMP3e specific hardware. Operations may vary in time depending on flash memory state and system load. Testing with non-critical data before production implementation is recommended.

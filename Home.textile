@@ -229,3 +229,8 @@ Note: when we delete files or vocabularies really we don't delete de files, we o
 
 Final Note: This system is optimized for SCAMP3e specific hardware. Operations may vary in time depending on flash memory state and system load. Testing with non-critical data before production implementation is recommended.
 NOT FINISHED CODE.
+To do:
+check the name of files and vocabularies to avoid duplicates.
+change the ] end character by ]] .
+With f-see and v-see show only the name wothout extra characters.
+improve the error's control.

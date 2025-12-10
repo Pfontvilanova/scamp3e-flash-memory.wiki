@@ -1,7 +1,7 @@
 Welcome to the scamp3e-flash-memory  
-                  User Manual: MFS File System for FlashForth with SCAMP3e
+                  User Manual: FSM File System for FlashForth with SCAMP3e
 
-Version: 1.0
+Version: 3.0
 Platform: SCAMP3e with FlashForth 5.32 and BSP 1.91
 Date: 2025
 Author: P.Font
@@ -16,14 +16,14 @@ Author: P.Font
 7. Technical Considerations
 
                                                1. Introduction
-The MFS-v1.0 File System is a file management system specifically designed for FlashForth on the SCAMP3e platform. This system provides:
+The FSM-3.0 File System is a file management system specifically designed for FlashForth on the SCAMP3e platform. This system provides:
 - Vocabulary system as virtual directories
 - External flash memory storage
 - Text file management
 - Direct Forth code compilation from files
 
    The system uses flash memory as persistent storage medium, organizing data into vocabularies and files with a structure optimized for the specific hardware.
-   The code need the words "compare" and "case", not in the core, you need to install them from the extensions for flashforth.
+   The code need the words "compare", "evaluate", "do-loop" and "case", not in the core, you need to install them from the extensions for flashforth.
    The code use an old version of flashforth and BSP( with an issue in the erase sector word) , for the newest version you must change the words to erase the file sectors:
 : erase-f-sector  
   dfUnlock dfWE 16 SectorErase ; \ erase sector 1,  must be changed by
@@ -113,6 +113,8 @@ Example: d-file test.fs
 
 load <name> - Loads and compiles a file line by line
 Example: load test.fs
+
+voc? show de current vocabulary number.
 
                                   5. Operation Commands
 5.1 System Initialization
@@ -226,3 +228,4 @@ Solution: select a valid name
 Note: when we delete files or vocabularies really we don't delete de files, we only delete the names in f-table and v-table from sector 0 and sector 1.
 
 Final Note: This system is optimized for SCAMP3e specific hardware. Operations may vary in time depending on flash memory state and system load. Testing with non-critical data before production implementation is recommended.
+NOT FINISHED CODE.

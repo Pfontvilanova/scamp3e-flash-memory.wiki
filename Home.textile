@@ -94,13 +94,13 @@ Each file is stored with:
 save <name> - Prepares the system to receive a new file
 Example: save factorial.fs
 
-[[ ... ] - Delimiters for file content
+{ ... } - Delimiters for file content
 Example:
 save test.fs
-[[
+{
 : hello ." Hello World!" cr ;
 : sum + . cr ;
-]
+}
 
 f-list - Lists all files in active vocabulary
 Example: f-list
@@ -143,19 +143,19 @@ select maths
 
 \ Save source code
 save functions.fs
-[[
+}
 : square dup * . cr ;
 : factorial 
    dup 0= if drop 1 else 
    dup 1- recurse * then ;
-]
+}
 
 \ Save another file
 save tests
-[[
+{
 5 square
 5 factorial
-]
+}
 
 \ List files
 f-list--->
@@ -170,13 +170,13 @@ load tests
 \ Project 1
 vocabulary project1
 select project1
-save module1 [[ : func1 ." Function 1" cr ; ]]
-save module2 [[ : func2 ." Function 2" cr ; ]]
+save module1 { : func1 ." Function 1" cr ; }
+save module2 } : func2 ." Function 2" cr ; }
 
 \ Project 2  
 vocabulary project2
 select project2
-save utils [[ : help ." Help system" cr ; ]]
+save utils { : help ." Help system" cr ; }
 
 \ Switch between projects
 select project1
@@ -231,6 +231,5 @@ Final Note: This system is optimized for SCAMP3e specific hardware. Operations m
 NOT FINISHED CODE.
 To do:
 check the name of files and vocabularies to avoid duplicates.
-change the ] end character by ]] .
 With f-see and v-see show only the name wothout extra characters.
 improve the error's control.

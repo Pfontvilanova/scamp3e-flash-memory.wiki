@@ -1,7 +1,7 @@
 Welcome to the scamp3e-flash-memory  
                   User Manual: FSM File System for FlashForth with SCAMP3e
 
-Version: 3.0
+Version: 1.0
 Platform: SCAMP3e with FlashForth 5.32 and BSP 1.91
 Date: 2025
 Author: P.Font
@@ -16,7 +16,7 @@ Author: P.Font
 7. Technical Considerations
 
                                                1. Introduction
-The FSM-3.0 File System is a file management system specifically designed for FlashForth on the SCAMP3e platform. This system provides:
+The FSM-1.0 File System is a file management system specifically designed for FlashForth on the SCAMP3e platform. This system provides:
 - Vocabulary system as virtual directories
 - External flash memory storage
 - Text file management

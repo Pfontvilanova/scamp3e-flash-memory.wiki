@@ -1,5 +1,5 @@
 Welcome to the scamp3e-flash-memory  
-                  User Manual: FSM File System for FlashForth with SCAMP3e
+                  _*User Manual: FSM File System for FlashForth with SCAMP3e*_
 
 Version: 1.0
 Platform: SCAMP3e with FlashForth 5.32 and BSP 1.91

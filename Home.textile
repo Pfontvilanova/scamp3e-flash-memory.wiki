@@ -111,8 +111,8 @@ Example: f-see test.fs
 d-file <name> - Delete a file in the select vocabulary
 Example: d-file test.fs
 
-load <name> - Loads and compiles a file line by line
-Example: load test.fs
+include <name> - Loads and compiles a file line by line
+Example: include test.fs
 
 voc? show de current vocabulary number.
 
@@ -143,7 +143,7 @@ select maths
 
 \ Save source code
 save functions.fs
-}
+{
 : square dup * . cr ;
 : factorial 
    dup 0= if drop 1 else 
@@ -163,15 +163,15 @@ f-list--->
    tests
 
 \ Load and compile
-load functions
-load tests
+include functions
+include tests
 
 6.2 Multiple Projects Management
 \ Project 1
 vocabulary project1
 select project1
 save module1 { : func1 ." Function 1" cr ; }
-save module2 } : func2 ." Function 2" cr ; }
+save module2 { : func2 ." Function 2" cr ; }
 
 \ Project 2  
 vocabulary project2

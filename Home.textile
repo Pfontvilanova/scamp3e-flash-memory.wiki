@@ -23,7 +23,7 @@ The FSM-1.1 File System is a file management system specifically designed for Fl
 - Direct Forth code compilation from files
 
    The system uses flash memory as persistent storage medium, organizing data into vocabularies and files with a structure optimized for the specific hardware.
-   The code need the words "compare", "evaluate", "do-loop" and "case", not in the core, you need to install them from the extensions for flashforth. In the do-loop you must change the words i, j, k, by ix, jx, kx, because the originals are used in the for-next loop in scamp3.
+   The code need the words "compare", "evaluate", "do-loop", "count" and "case", not in the core, you need to install them from the extensions for flashforth. In the do-loop you must change the words i, j, k, by ix, jx, kx, because the originals are used in the for-next loop in scamp3.
    The code use an old version of flashforth and BSP( with an issue in the erase sector word) , for the newest version you must change the words to erase the file sectors:
 : erase-f-sector  
   dfUnlock dfWE 16 SectorErase ; \ erase sector 1,  must be changed by

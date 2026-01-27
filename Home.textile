@@ -3,6 +3,7 @@ Welcome to the scamp3e-flash-memory
 
 Version: 1.1
 Platform: SCAMP3e with FlashForth 5.32 and BSP 1.91
+v 1.96 for BSP 1.96 already modified.
 Date: 2025
 Author: P.Font
 
